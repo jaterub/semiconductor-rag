@@ -11,6 +11,9 @@ uv run python -m datos.edgar --csv trimestres.csv
 uv run pytest
 ```
 
+Son estas cinco porque presentan sus cuentas trimestrales en la SEC y cubren partes distintas de la cadena: chips de IA,
+memoria, equipos, chips para dispositivos y robots, e imanes. Van en orden alfabetico; no es una seleccion de inversion.
+
 ## Decisiones
 
 - **No se mira al futuro.** Cada cifra guarda su fecha de publicacion; `trimestres(hechos, a_fecha)` devuelve solo lo que
