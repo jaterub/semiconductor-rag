@@ -1,0 +1,14 @@
+{
+  "ventas": {"tipo": "flujo", "etiquetas": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"]},
+  "coste_ventas": {"tipo": "flujo", "etiquetas": ["CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold",
+    "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization"],
+    "notas": {"CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization": "Excluye amortizacion: no comparar con otras empresas"}},
+  "inventario": {"tipo": "saldo", "etiquetas": ["InventoryNet"]},
+  "cobros_pendientes": {"tipo": "saldo", "etiquetas": ["AccountsReceivableNetCurrent", "ReceivablesNetCurrent"],
+    "por_empresa": {"QCOM": ["AccountsAndOtherReceivablesNetCurrent"]},
+    "notas": {"AccountsAndOtherReceivablesNetCurrent": "Incluye otros cobros: no comparar con otras empresas",
+      "MU": "Partida mas estrecha que la linea de cobros del balance: no comparar con otras empresas"}},
+  "caja_operativa": {"tipo": "flujo", "negativo": true, "etiquetas": ["NetCashProvidedByUsedInOperatingActivities",
+    "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]},
+  "inversion_fija": {"tipo": "flujo", "etiquetas": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"]}
+}
