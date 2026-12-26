@@ -1,0 +1,33 @@
+# Secrets: never commit real values
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Local data: only small, redistributable samples are committed, on purpose
+/data/
+*.db
+*.sqlite
+*.parquet
+*.faiss
+*.pkl
+*.dump
+
+# Local runs and logs
+.runs/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
