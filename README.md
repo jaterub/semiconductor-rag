@@ -1,28 +1,38 @@
 # semiconductor-rag
 
-Question answering over public data on semiconductors, AI hardware and actuators, where every figure links back to its official source.
+Chip-company accounts where every figure links back to its official SEC filing. Question answering with citations comes next.
 
-> **Status: early stage.** The environment is set up. Data extraction comes next, starting with company accounts filed with the U.S. SEC.
+> **Status:** the data layer works. Search and answers are not built yet.
 
-## Planned flow
+## What it does
 
+- **Loads quarterly accounts** for NVIDIA, Micron, Applied Materials, Qualcomm and MP Materials from the SEC's official API.
+- **Keeps the source:** each figure stores its filing, period and publication date. A later correction does not erase the first figure.
+- **Gives six measures per quarter:** revenue, cost of sales, inventory, receivables, operating cash flow and capital spending. Quarters worked out by subtraction are marked.
+
+See [how the data is extracted and checked](datos/README.md) (in Spanish), or open the [sample of 12 quarters](datos/muestra/trimestres.csv).
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[SEC filings] --> B[Extract] --> C[Validate] --> D[(PostgreSQL)]
+    D -.-> E[Retrieve] -.-> F[Answer with citations,<br/>or say there is no evidence]
 ```
-official sources ─▶ extract ─▶ validate ─▶ PostgreSQL ─▶ retrieve ─▶ answer with citations, or abstain
-```
 
-- **Traceable:** each figure keeps its source, period and publication date.
-- **Honest about gaps:** if the evidence is missing, the system says so instead of guessing.
-- **Measured:** a fixed set of questions will check every change before it is merged.
+Solid lines work today. Dotted lines are planned.
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/).
+You need [uv](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/jaterub/semiconductor-rag.git
 cd semiconductor-rag
 uv sync
 ```
+
+The steps to load the data are in [datos/README.md](datos/README.md).
 
 ## Disclaimer
 
