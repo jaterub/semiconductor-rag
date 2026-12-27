@@ -1,0 +1,8 @@
+{
+  "origen": "jaterub/ccc-ai",
+  "version": "825f66a",
+  "piezas": [
+    "check/ficha",
+    "check/kanban"
+  ]
+}
