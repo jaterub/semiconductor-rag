@@ -1,31 +1,28 @@
 # Semiconductor RAG
 
-Este archivo es la fuente del tablero: al fusionar un cambio en `main`, GitHub Actions actualiza las tarjetas.
+This file is the source of the board: when a change is merged into `main`, GitHub Actions updates the cards.
 
-## Check canónico
+## Canonical check
 
-* ⏳ P1. Base pública
-  1. ✅ P1.1 Repo público con uv (26-dic)
-  2. ☐ P1.2 Bloqueo de claves y main protegida
-  3. ⏳ P1.3 Frontera de lo público
-  4. ⏳ P1.4 Kanban
-  5. ☐ P1.5 Alta en CCC
-* ⏳ P2. Datos
-  1. ⏳ P2.1 Extracción
-  2. ⏳ P2.2 Validación
-  3. ⏳ P2.3 Temporalidad: qué se sabía en cada fecha
-  4. ⏳ P2.4 Frecuencia de carga
-  5. ☐ P2.5 Más fuentes
-* ⏳ P3. RAG
-  1. ⏳ P3.1 Preguntas de los usuarios
-  2. ☐ P3.2 Construir
-  3. ☐ P3.3 Examinar
-* ⏳ P4. Inversión
-  1. ⏳ P4.1 Método y filtros
-* ☐ P5. Escaparate para recruiters
-  1. ☐ P5.1 Preparar el escaparate
-* ⏸️ P6. Escisión privada
-  1. ⏸️ P6.1 Separar lo privado
-* ☐ P7. Operación
-  1. ☐ P7.1 Autoevaluación
-  2. ☐ P7.2 KPI con CCC
+* ✅ P1. Project foundation
+  1. ✅ P1.1 Reproducible environment with uv
+  2. ✅ P1.2 Secret blocking and protected main branch
+  3. ✅ P1.3 Board synced by GitHub Actions
+* ⏳ P2. Data
+  1. ✅ P2.1 Quarterly accounts extracted from the SEC
+  2. ⏳ P2.2 Every figure validated against the original filing
+  3. ⏳ P2.3 Point-in-time data: what was known on each date
+  4. ⏳ P2.4 Load schedule
+  5. ☐ P2.5 News between quarters and more sources
+* ⏳ P3. RAG with LangChain and LangGraph
+  1. ⏳ P3.1 User questions, including between quarters
+  2. ☐ P3.2 State graph: search, answer with citations or say there is no evidence
+  3. ☐ P3.3 Answer quality evaluation
+* ⏳ P4. Analysis
+  1. ⏳ P4.1 Method and example filters
+* ⏳ P5. Governance and operations
+  1. ⏳ P5.1 Rules: every figure has a source, no investment recommendations
+  2. ☐ P5.2 Automatic weekly review
+* ☐ P6. Learn by doing
+  1. ☐ P6.1 Step-by-step guide for each block: command, what it does, common errors
+  2. ☐ P6.2 Lessons other projects can reuse
