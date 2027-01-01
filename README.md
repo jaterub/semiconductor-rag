@@ -22,6 +22,10 @@ flowchart LR
 
 Solid lines work today. Dotted lines are planned.
 
+## How I built it
+
+I build with AI coding agents. I decide what to build, set the limits and approve what ships. The agents write most of the code.
+
 ## Setup
 
 You need [uv](https://docs.astral.sh/uv/).
