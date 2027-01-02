@@ -42,13 +42,13 @@
     "evidence": ["Apple will primarily use its own internally developed modem"]
   },
   {
-    "id": 7, "kind": "figure", "entity": "NVDA",
+    "id": 7, "kind": "figure", "entity": "NVDA", "measure": "revenue", "quarter": "2027-Q3",
     "question": "¿Cuánto vendió NVIDIA en el tercer trimestre de 2027 y cuánto creció en un año?",
     "english": "How much did NVIDIA sell in the third quarter of fiscal 2027, and how much did it grow in a year?",
     "expected": "115,844 million USD, up 103%."
   },
   {
-    "id": 8, "kind": "figure", "entity": "MU",
+    "id": 8, "kind": "figure", "entity": "MU", "measure": "inventory_days", "quarter": "2027-Q1",
     "question": "¿Cuántos días de inventario tenía Micron en el primer trimestre de 2027?",
     "english": "How many days of inventory did Micron hold in the first quarter of fiscal 2027?",
     "expected": "About 118 days, against 125 a year earlier (inventory / cost of sales x 91 days)."
