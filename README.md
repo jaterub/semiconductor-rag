@@ -81,6 +81,34 @@ uv run python -m rag.answer 2
 uv run python -m rag.answer "Who manufactures NVIDIA's wafers?"
 ~~~
 
+## What a question costs
+
+Every call to the model stores its tokens, its cost and its model. The text of the question is not stored. The costs are
+estimates at API prices.
+
+| Setup | USD per question | Measured with |
+|---|---|---|
+| Haiku prepares, Opus answers, prompt cache on | 0.068 | 3 questions |
+| The same, cache off (today) | 0.045 | 2 other questions |
+
+The cache made each question dearer: every question sends different passages, so they were stored and never read again.
+
+Each choice buys something and gives something up:
+
+| Choice | What it gives | What it costs | What would change it |
+|---|---|---|---|
+| Haiku prepares the question | 26 times cheaper than Opus, with the same result in ten questions | A second model. Ten questions do not prove it is as good | One wrong company in new questions |
+| Opus writes the answer | Quality where a mistake reaches the user | Almost all the cost | A cheaper model with the same right answers |
+| Ten passages, not five | The proof arrives in 6 of 6 questions, not 5 of 6 | About twice the text | A better order of the passages |
+| No real quote, no answer | Nothing unproven is shown | Some good answers are lost | Too many of them lost |
+
+A daily limit, `RAG_DAILY_USD` (1 by default), is checked before each call. Calls made at the same time can go over it.
+
+~~~bash
+uv run python -m rag.usage 0.25   # cost, and margin at an example price
+uv run python -m rag.compare      # Opus against Haiku. It calls the model 20 times
+~~~
+
 ## When something goes wrong
 
 Six failures, chosen for the damage they do. Each one has a control and a test that causes it on purpose.
