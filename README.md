@@ -2,7 +2,7 @@
 
 Chip-company accounts where every figure links back to its official SEC filing. It answers questions about their annual reports with a quote from the source.
 
-> **Status:** it answers questions from the annual reports, with citations. The quality of the answers is not measured yet.
+> **Status:** it answers questions from the annual reports and the quarterly accounts, with their sources. The quality of the answers is not measured yet.
 
 ## What it does
 
@@ -11,7 +11,8 @@ Chip-company accounts where every figure links back to its official SEC filing. 
 - **Gives six measures per quarter:** revenue, cost of sales, inventory, receivables, operating cash flow and capital spending. Quarters worked out by subtraction are marked.
 - **Splits annual reports into citable passages** for NVIDIA, Micron and Qualcomm, each with its section and link.
 - **Finds the passages for a question** inside one company, best first.
-- **Answers in the language of the question**, and shows the quotes that prove it. Without proof there is no answer.
+- **Answers questions about the text** in the language of the question, with the quotes that prove it. Without proof there is no answer.
+- **Answers questions about a figure** with code, not with the model, and links the filing.
 
 See [how the data is extracted and checked](datos/README.md) (in Spanish), or open the [sample of 12 quarters](datos/muestra/trimestres.csv).
 
@@ -58,7 +59,7 @@ uv run python -m rag.evaluate 2
 
 ## How an answer is made
 
-1. Claude works out the company and translates the question into the words of an annual report.
+1. Claude works out the kind of question and the company, and translates the question into the words of an annual report.
 2. PostgreSQL finds ten passages.
 3. Claude answers using only those passages, and copies the sentence that proves each claim.
 4. The code looks for every quote in its passage. If one is not there, the answer is not shown.
@@ -72,6 +73,20 @@ uv run python -m rag.evaluate 2
 | `not_covered` | The company has no report loaded, or the question mixes several |
 
 The check proves that the quote exists, not that the answer reads it well.
+
+### Questions about a figure
+
+Some answers are in the accounts, not in the text: revenue, cost of sales, inventory, receivables, operating cash flow,
+capital spending and days of inventory, for one quarter. The model only chooses the company, the measure and the quarter.
+The code finds the figure, calculates the yearly change and links the filings.
+
+It does not guess. A missing quarter has no answer, and quarters of 13 and 14 weeks are not compared. A quarter worked
+out by subtraction says so. Figures and refusals are written in Spanish today.
+
+~~~bash
+uv run python -m rag.answer 7
+uv run python -m rag.figures MU inventory_days 2027-Q1   # without the model
+~~~
 
 Answers need [Claude Code](https://code.claude.com/docs/en/overview), signed in on your computer. This is for local use:
 a service for other people would use an API key, and only `rag/model.py` would change.
@@ -90,6 +105,7 @@ estimates at API prices.
 |---|---|---|
 | Haiku prepares, Opus answers, prompt cache on | 0.068 | 3 questions |
 | The same, cache off (today) | 0.045 | 2 other questions |
+| A question about a figure: only Haiku | 0.0005 | 2 questions |
 
 The cache made each question dearer: every question sends different passages, so they were stored and never read again.
 
@@ -97,7 +113,8 @@ Each choice buys something and gives something up:
 
 | Choice | What it gives | What it costs | What would change it |
 |---|---|---|---|
-| Haiku prepares the question | 26 times cheaper than Opus, with the same result in ten questions | A second model. Ten questions do not prove it is as good | One wrong company in new questions |
+| Haiku prepares the question | About 30 times cheaper than Opus, with the same result in ten questions | A second model. Ten questions do not prove it is as good | One wrong company or figure in new questions |
+| Code answers the figures | Exact and repeatable, and no call to Opus | Only seven measures, by quarter | Users asking for other measures |
 | Opus writes the answer | Quality where a mistake reaches the user | Almost all the cost | A cheaper model with the same right answers |
 | Ten passages, not five | The proof arrives in 6 of 6 questions, not 5 of 6 | About twice the text | A better order of the passages |
 | No real quote, no answer | Nothing unproven is shown | Some good answers are lost | Too many of them lost |

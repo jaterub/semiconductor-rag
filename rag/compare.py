@@ -18,9 +18,10 @@ MODELS = ("claude-opus-5-6", "claude-haiku-5-5")
 
 
 def grade(con, q, plan):
-    """Return (right company and kind, place of the proof or None)."""
-    advice = q["id"] == 10
-    right = plan["kind"] == ("advice" if advice else "question") and (advice or plan["entity"] == q["entity"])
+    """Return (right kind, company and figure, place of the proof or None)."""
+    kind = "advice" if q["id"] == 10 else "figure" if q["kind"] == "figure" else "question"
+    keys = {"advice": (), "question": ("entity",), "figure": ("entity", "measure", "quarter")}[kind]
+    right = plan["kind"] == kind and all(plan[key] == q[key] for key in keys)
     place = position(search(con, plan["entity"], plan["english"]), q["evidence"]) if q["kind"] == "text" else None
     return right, place
 
@@ -38,6 +39,9 @@ def main():
             with ThreadPoolExecutor(4) as pool:
                 plans = list(pool.map(prepare, QUESTIONS))
             grades = [grade(con, q, plan) for q, plan in zip(QUESTIONS, plans, strict=True)]
+            for q, plan, (right, _) in zip(QUESTIONS, plans, grades, strict=True):
+                if not right:
+                    print(f"  wrong, question {q['id']}: {plan}")
             places = [place for _, place in grades if place]
             cost = con.execute("SELECT sum(cost_usd) FROM model_calls WHERE request = %s", (run,)).fetchone()[0]
             print(f"{model:<18} {sum(right for right, _ in grades):>3}/{len(QUESTIONS)} {len(places):>5}/{texts} "
