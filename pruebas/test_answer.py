@@ -44,7 +44,7 @@ def test_an_answer_without_a_real_quote_is_not_shown(respond, bad):
 
 def test_a_wrong_figure_with_a_real_quote_is_not_shown(respond):
     found = respond(plan(), reply("one direct customer represented 22%") | {"answer": "El 40 %."})
-    assert (found["status"], found["answer"], found["missing"]) == ("unproven", answer.NO_EVIDENCE, ["40"])
+    assert (found["status"], found["answer"], found["missing"]) == ("unproven", answer.NO_EVIDENCE, ["40 %"])
 
 
 def test_the_model_can_say_there_is_no_evidence(respond):

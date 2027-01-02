@@ -1,0 +1,32 @@
+[
+  {
+    "id": 11, "kind": "text", "facts": [["31%"]], "entity": "NVDA",
+    "question": "¿Qué parte de las ventas de NVIDIA vino de fuera de Estados Unidos en el ejercicio 2026?",
+    "expected": "31% of revenue in fiscal year 2026."
+  },
+  {
+    "id": 12, "kind": "text", "facts": [["August 26, 2025"], ["$60.0 billion"]], "entity": "NVDA",
+    "question": "¿Cuándo amplió NVIDIA su programa de recompra de acciones y en cuánto dinero?",
+    "expected": "On August 26, 2025, by 60.0 billion USD."
+  },
+  {
+    "id": 13, "kind": "text", "facts": [["$100.68 billion"]], "entity": "MU",
+    "question": "¿Cuánto vendió Micron en DRAM en el ejercicio 2026?",
+    "expected": "100.68 billion USD."
+  },
+  {
+    "id": 14, "kind": "text", "facts": [["3%"]], "entity": "QCOM",
+    "question": "¿Cuánto cayeron las ventas de Qualcomm en el ejercicio 2026?",
+    "expected": "3%, to 43.1 billion USD."
+  },
+  {
+    "id": 15, "kind": "text", "facts": [["$20.0 billion"], ["March 17, 2026"]], "entity": "QCOM",
+    "question": "How big is the new stock repurchase program of Qualcomm, and when was it announced?",
+    "expected": "20.0 billion USD, announced on March 17, 2026."
+  },
+  {
+    "id": 16, "kind": "no_answer", "entity": "MU",
+    "question": "¿Cuánto le vendió Micron a Apple en el ejercicio 2026?",
+    "expected": "No evidence: the report does not mention Apple."
+  }
+]

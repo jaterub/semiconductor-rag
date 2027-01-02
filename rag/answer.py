@@ -50,7 +50,10 @@ PLAN = {
 ANSWER_RULES = """You answer questions about a company using only the numbered passages of its annual report.
 - Answer in the language of the question, in one to three plain sentences. Say which period each figure belongs to.
 - Every claim needs a citation: the passage number and a short quote copied from it, character by character.
-- Every figure in the answer must be in a quote, with the same digits. If you calculate one, add it to calculations:
+- Every figure in the answer must be in a quote. Write figures and dates with digits, in the style of the language:
+  in Spanish 193.737 millones, 11,5 mil millones, 89,7 % and 25 de enero de 2026. In English 193,737 million, 11.5
+  billion, 89.7% and January 25, 2026. A billion is mil millones in Spanish, never billon.
+- If you calculate a figure, add it to calculations:
   the operation and its two numbers, a and b, copied from the quotes. share is a as a percentage of b, change is the
   percentage change from b to a, sum is a + b, difference is a - b. The code does the calculation again.
 - If the passages do not answer the question, set found to false. Never fill a gap with what you know or suppose.
@@ -87,8 +90,9 @@ ANSWER = {
 
 
 def plain(text):
-    """Same text with single spaces and straight quotes, to compare it."""
-    return " ".join(text.translate(str.maketrans("\u201c\u201d\u2018\u2019", "\"\"''")).split())
+    """Same text with single spaces, straight quotes and one kind of dash, to compare it."""
+    marks = str.maketrans("\u201c\u201d\u2018\u2019\u2010\u2011\u2012\u2013\u2014", "\"\"''-----")
+    return " ".join(text.translate(marks).split())
 
 
 def checked(citations, passages):
@@ -134,8 +138,9 @@ def respond(con, question):
     if not sources:
         return result("unproven", NO_EVIDENCE, draft=reply["answer"])
     cited = [passages[citation["passage"] - 1] for citation in reply["citations"]]
-    context = " ".join([question, *(f"{p['text']} {p['published_on']}" for p in cited)])
-    missing = unsupported(reply["answer"], [s["quote"] for s in sources], reply["calculations"], context)
+    context = " ; ".join(f"{p['text']} ; {p['section']} ; {p['published_on']}" for p in cited)
+    quotes = [source["quote"] for source in sources]
+    missing = unsupported(reply["answer"], quotes, reply["calculations"], context, question)
     if missing:
         return result("unproven", NO_EVIDENCE, missing=missing, draft=reply["answer"])
     return result("answered", reply["answer"], sources)

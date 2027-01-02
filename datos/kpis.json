@@ -7,7 +7,7 @@
   "cobros_pendientes": {"tipo": "saldo", "etiquetas": ["AccountsReceivableNetCurrent", "ReceivablesNetCurrent"],
     "por_empresa": {"QCOM": ["AccountsAndOtherReceivablesNetCurrent"]},
     "notas": {"AccountsAndOtherReceivablesNetCurrent": "Incluye otros cobros: no comparar con otras empresas",
-      "MU": "Partida mas estrecha que la linea de cobros del balance: no comparar con otras empresas"}},
+      "MU": "Partida más estrecha que la línea de cobros del balance: no comparar con otras empresas"}},
   "caja_operativa": {"tipo": "flujo", "negativo": true, "etiquetas": ["NetCashProvidedByUsedInOperatingActivities",
     "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]},
   "inversion_fija": {"tipo": "flujo", "etiquetas": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"]}

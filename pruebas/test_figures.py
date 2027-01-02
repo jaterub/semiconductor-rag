@@ -47,6 +47,17 @@ def test_quarters_of_different_length_are_not_compared(find):
     assert "no comparo" in text and "%" not in text
 
 
+@pytest.mark.parametrize("text", ["2027-Q1", "Q1 2027", "2027Q1", "1T 2027", "T1 2027", "FY27 Q1"])
+def test_a_quarter_can_be_written_in_many_ways(find, text):
+    assert "primer trimestre fiscal de 2027, cerrado el 3 de diciembre de 2026" in find({("ventas", "2027-Q1"): NOW},
+                                                                                       quarter=text)[0]
+
+
+def test_a_small_change_keeps_one_decimal(find):
+    rows = {("ventas", "2027-Q1"): NOW, ("ventas", "2026-Q1"): NOW | {"valor": Decimal(2_914_000_000)}}
+    assert "un 3,0 % más" in find(rows)[0]
+
+
 def test_a_negative_figure_has_no_percentage(find):
     rows = {("caja_operativa", "2027-Q1"): NOW, ("caja_operativa", "2026-Q1"): BEFORE | {"valor": Decimal(-5_000_000)}}
     assert "%" not in find(rows, "operating_cash_flow")[0]

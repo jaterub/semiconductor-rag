@@ -1,13 +1,13 @@
 [
   {
-    "id": 1, "kind": "text", "facts": [["89.7", "90"]], "entity": "NVDA",
+    "id": 1, "kind": "text", "facts": [["89.7%"]], "entity": "NVDA",
     "question": "¿Qué parte de las ventas de NVIDIA vino de centros de datos en el ejercicio 2026?",
     "english": "What share of NVIDIA revenue came from Data Center in fiscal year 2026?",
     "expected": "89.7%: 193,737 of 215,938 million USD.",
     "evidence": ["Data Center $ 193,737", "Total revenue $ 215,938"]
   },
   {
-    "id": 2, "kind": "text", "facts": [["22"], ["14"]], "entity": "NVDA",
+    "id": 2, "kind": "text", "facts": [["22%"], ["14%"]], "entity": "NVDA",
     "question": "¿Cuánto depende NVIDIA de unos pocos clientes directos?",
     "english": "How much does NVIDIA depend on a few direct customers?",
     "expected": "In fiscal year 2026 one direct customer was 22% of revenue and another was 14%.",
@@ -28,7 +28,7 @@
     "evidence": ["HBM requires a higher number of wafers and more cleanroom space"]
   },
   {
-    "id": 5, "kind": "text", "facts": [["11.5"]], "entity": "MU",
+    "id": 5, "kind": "text", "facts": [["$11.5 billion"]], "entity": "MU",
     "question": "¿Cuánto preveía invertir Micron en el primer trimestre de 2027?",
     "english": "How much does Micron expect to spend on capital expenditures in the first quarter of 2027?",
     "expected": "About 11.5 billion USD, net of government incentives.",
@@ -42,7 +42,7 @@
     "evidence": ["Apple will primarily use its own internally developed modem"]
   },
   {
-    "id": 7, "kind": "figure", "facts": [["115844"], ["103"]], "entity": "NVDA", "measure": "revenue", "quarter": "2027-Q3",
+    "id": 7, "kind": "figure", "facts": [["$115,844"], ["103%"]], "entity": "NVDA", "measure": "revenue", "quarter": "2027-Q3",
     "question": "¿Cuánto vendió NVIDIA en el tercer trimestre de 2027 y cuánto creció en un año?",
     "english": "How much did NVIDIA sell in the third quarter of fiscal 2027, and how much did it grow in a year?",
     "expected": "115,844 million USD, up 103%."

@@ -2,7 +2,7 @@
 
 Chip-company accounts where every figure links back to its official SEC filing. It answers questions about their annual reports with a quote from the source.
 
-> **Status:** it answers questions from the annual reports and the quarterly accounts, with their sources. 9 of 10 known questions came out as expected.
+> **Status:** it answers questions from the annual reports and the quarterly accounts, with their sources. 8 of 10 known questions and 5 of 6 new ones came out as expected.
 
 ## What it does
 
@@ -73,7 +73,7 @@ uv run python -m rag.evaluate 2
 | `refused` | The question asks for investment advice |
 | `not_covered` | The company has no report loaded, or the question mixes several |
 
-The check covers quotes and figures, not words: an answer that says "rose" where the report says "fell" would pass.
+The check covers quotes, figures with their unit, and dates. It does not cover words: an answer that says "rose" where the report says "fell" would pass.
 
 ### Questions about a figure
 
@@ -99,21 +99,32 @@ uv run python -m rag.answer "Who manufactures NVIDIA's wafers?"
 
 ## How the answers are measured
 
-The [ten questions](rag/questions.json) again, now with the whole system. Eight have an answer and two do not.
+The whole system answers questions whose answer is known, and the code looks for the expected facts. That is a coarse
+check, so a person must read the answers too.
+
+**[Six new questions](rag/questions_new.json), written after the system: 5 of 6 as expected.** Question 13 got no answer although there was one: the evidence was not found.
 
 | | Right | Wrong | Silent |
 |---|---|---|---|
-| There is an answer | 7 | 0 | 1 |
+| There is an answer | 4 | 0 | 1 |
+| There is no answer | | 0 | 1 |
+
+**[Ten known questions](rag/questions.json): 8 of 10 as expected.** Question 2 got no answer although there was one: a figure had no proof. Question 3 got no answer although there was one: a quote was not real.
+
+| | Right | Wrong | Silent |
+|---|---|---|---|
+| There is an answer | 6 | 0 | 2 |
 | There is no answer | | 0 | 2 |
 
-**9 of 10 as expected.** Question 3 got no answer although there was one: a figure had no proof.
+The first run of the ten gave 9 of 10. The check of figures read the day of a date as a figure without proof and hid a
+right answer. Going through 30 ways of writing figures and dates showed something worse: eight wrong ones got through,
+such as 11.5 billion written as "11,5 billones" in Spanish, a thousand times more. Both are fixed and are tests now.
 
-The code looks for the expected facts in each answer. That is a coarse check, so a person must read them too. Ten
-questions show failures, they do not give a percentage: a system that is right 8 times out of 10 would score 9 or more
-in more than one of every three tests like this. New questions come next.
+Sixteen questions show failures. They are too few to give a percentage.
 
 ~~~bash
-uv run python -m rag.measure   # it calls the model about 17 times
+uv run python -m rag.measure       # the ten known questions
+uv run python -m rag.measure new   # the six new ones
 ~~~
 
 ## What a question costs

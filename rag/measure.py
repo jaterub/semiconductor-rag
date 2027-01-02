@@ -1,14 +1,14 @@
-"""Answer the ten known questions and compare them with the expected facts.
+"""Answer questions whose answer is known and compare them with the expected facts.
 
-python -m rag.measure
+python -m rag.measure        the ten questions of questions.json
+python -m rag.measure new    the six of questions_new.json, written after the system
 
-The facts are a coarse check: a person must still read the answers. They are saved in .runs/answers.json.
+The facts are a coarse check: a person must still read the answers. They are saved in .runs.
 """
 
 import json
 import os
 import sys
-import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -16,21 +16,12 @@ import psycopg
 
 from rag.answer import respond
 from rag.evaluate import QUESTIONS
-from rag.proof import contains, values
+from rag.proof import mentions
 from rag.usage import spent_today
 
-RESULTS = Path(__file__).parents[1] / ".runs" / "answers.json"
+RUNS = Path(__file__).parents[1] / ".runs"
 OUTCOMES = {"right": "right answer", "wrong": "wrong answer", "lost": "silent, but there was an answer",
             "silent": "silent, as it should", "invented": "answered without evidence"}
-
-
-def simple(text):
-    """Lower case, without accents."""
-    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
-
-
-def has(text, fact):
-    return contains(values(text), float(fact)) if fact[0].isdigit() else simple(fact) in simple(text)
 
 
 def grade(q, status, text):
@@ -39,20 +30,23 @@ def grade(q, status, text):
         return "invented" if status == "answered" else "silent"
     if status != "answered":
         return "lost"
-    return "right" if all(any(has(text, fact) for fact in group) for group in q["facts"]) else "wrong"
+    return "right" if all(any(mentions(text, fact) for fact in group) for group in q["facts"]) else "wrong"
 
 
 def main():
+    new = sys.argv[1:] == ["new"]
+    source = Path(__file__).parent / "questions_new.json"
+    questions = json.loads(source.read_text(encoding="utf-8")) if new else QUESTIONS
     with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as con:
         before = spent_today(con)
         with ThreadPoolExecutor(4) as pool:
             try:
-                replies = list(pool.map(lambda q: respond(con, q["question"]), QUESTIONS))
+                replies = list(pool.map(lambda q: respond(con, q["question"]), questions))
             except RuntimeError as error:
                 sys.exit(f"[STOP] {error}")
         cost = spent_today(con) - before
     saved = []
-    for q, reply in zip(QUESTIONS, replies, strict=True):
+    for q, reply in zip(questions, replies, strict=True):
         outcome = grade(q, reply["status"], reply["answer"])
         saved.append({key: q[key] for key in ("id", "kind", "question", "expected")} | {"outcome": outcome} | reply)
         print(f"\n{q['id']}. {q['question']}\n   expected: {q['expected']}\n   answer:   {reply['answer']}")
@@ -60,8 +54,9 @@ def main():
         if reply["draft"]:
             reason = f"figures without proof {reply['missing']}" if reply["missing"] else "a quote is not real"
             print(f"   not shown, {reason}: {reply['draft']}")
-    RESULTS.parent.mkdir(exist_ok=True)
-    RESULTS.write_text(json.dumps(saved, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    RUNS.mkdir(exist_ok=True)
+    file = RUNS / ("answers_new.json" if new else "answers.json")
+    file.write_text(json.dumps(saved, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     count = {name: sum(row["outcome"] == name for row in saved) for name in OUTCOMES}
     print(f"\n{'':<22} {'right':>6} {'wrong':>6} {'silent':>7}")
     print(f"{'There is an answer':<22} {count['right']:>6} {count['wrong']:>6} {count['lost']:>7}")
