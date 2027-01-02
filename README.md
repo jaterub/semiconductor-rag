@@ -1,8 +1,8 @@
 # semiconductor-rag
 
-Chip-company accounts where every figure links back to its official SEC filing. Question answering with citations comes next.
+Chip-company accounts where every figure links back to its official SEC filing. It answers questions about their annual reports with a quote from the source.
 
-> **Status:** the data layer and the search work. Written answers are not built yet.
+> **Status:** it answers questions from the annual reports, with citations. The quality of the answers is not measured yet.
 
 ## What it does
 
@@ -11,6 +11,7 @@ Chip-company accounts where every figure links back to its official SEC filing. 
 - **Gives six measures per quarter:** revenue, cost of sales, inventory, receivables, operating cash flow and capital spending. Quarters worked out by subtraction are marked.
 - **Splits annual reports into citable passages** for NVIDIA, Micron and Qualcomm, each with its section and link.
 - **Finds the passages for a question** inside one company, best first.
+- **Answers in the language of the question**, and shows the quotes that prove it. Without proof there is no answer.
 
 See [how the data is extracted and checked](datos/README.md) (in Spanish), or open the [sample of 12 quarters](datos/muestra/trimestres.csv).
 
@@ -19,10 +20,8 @@ See [how the data is extracted and checked](datos/README.md) (in Spanish), or op
 ```mermaid
 flowchart LR
     A[SEC filings] --> B[Extract] --> C[Validate] --> D[(PostgreSQL)]
-    D --> E[Retrieve] -.-> F[Answer with citations,<br/>or say there is no evidence]
+    D --> E[Retrieve] --> F[Answer with citations,<br/>or say there is no evidence]
 ```
-
-Solid lines work today. Dotted lines are planned.
 
 ## What the report reader handles
 
@@ -55,6 +54,31 @@ With the reports loaded and `DATABASE_URL` set, repeat the measure, or see the p
 ~~~bash
 uv run python -m rag.evaluate
 uv run python -m rag.evaluate 2
+~~~
+
+## How an answer is made
+
+1. Claude works out the company and translates the question into the words of an annual report.
+2. PostgreSQL finds ten passages.
+3. Claude answers using only those passages, and copies the sentence that proves each claim.
+4. The code looks for every quote in its passage. If one is not there, the answer is not shown.
+
+| Result | When |
+|---|---|
+| `answered` | Every quote is in its passage |
+| `no_evidence` | The passages do not say it |
+| `unproven` | The model answered, but a quote is not real |
+| `refused` | The question asks for investment advice |
+| `not_covered` | The company has no report loaded, or the question mixes several |
+
+The check proves that the quote exists, not that the answer reads it well.
+
+Answers need [Claude Code](https://code.claude.com/docs/en/overview), signed in on your computer. This is for local use:
+a service for other people would use an API key, and only `rag/model.py` would change.
+
+~~~bash
+uv run python -m rag.answer 2
+uv run python -m rag.answer "Who manufactures NVIDIA's wafers?"
 ~~~
 
 ## When something goes wrong
