@@ -2,7 +2,7 @@
 
 Chip-company accounts where every figure links back to its official SEC filing. It answers questions about their annual reports with a quote from the source.
 
-> **Status:** it answers questions from the annual reports and the quarterly accounts, with their sources. The quality of the answers is not measured yet.
+> **Status:** it answers questions from the annual reports and the quarterly accounts, with their sources. 9 of 10 known questions came out as expected.
 
 ## What it does
 
@@ -62,17 +62,18 @@ uv run python -m rag.evaluate 2
 1. Claude works out the kind of question and the company, and translates the question into the words of an annual report.
 2. PostgreSQL finds ten passages.
 3. Claude answers using only those passages, and copies the sentence that proves each claim.
-4. The code looks for every quote in its passage. If one is not there, the answer is not shown.
+4. The code looks for every quote in its passage, and for every figure of the answer in the quotes. If one is not
+   there, the answer is not shown. A calculation is done again by the code.
 
 | Result | When |
 |---|---|
 | `answered` | Every quote is in its passage |
 | `no_evidence` | The passages do not say it |
-| `unproven` | The model answered, but a quote is not real |
+| `unproven` | The model answered, but a quote is not real or a figure has no proof |
 | `refused` | The question asks for investment advice |
 | `not_covered` | The company has no report loaded, or the question mixes several |
 
-The check proves that the quote exists, not that the answer reads it well.
+The check covers quotes and figures, not words: an answer that says "rose" where the report says "fell" would pass.
 
 ### Questions about a figure
 
@@ -94,6 +95,25 @@ a service for other people would use an API key, and only `rag/model.py` would c
 ~~~bash
 uv run python -m rag.answer 2
 uv run python -m rag.answer "Who manufactures NVIDIA's wafers?"
+~~~
+
+## How the answers are measured
+
+The [ten questions](rag/questions.json) again, now with the whole system. Eight have an answer and two do not.
+
+| | Right | Wrong | Silent |
+|---|---|---|---|
+| There is an answer | 7 | 0 | 1 |
+| There is no answer | | 0 | 2 |
+
+**9 of 10 as expected.** Question 3 got no answer although there was one: a figure had no proof.
+
+The code looks for the expected facts in each answer. That is a coarse check, so a person must read them too. Ten
+questions show failures, they do not give a percentage: a system that is right 8 times out of 10 would score 9 or more
+in more than one of every three tests like this. New questions come next.
+
+~~~bash
+uv run python -m rag.measure   # it calls the model about 17 times
 ~~~
 
 ## What a question costs
