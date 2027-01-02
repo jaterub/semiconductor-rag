@@ -6,12 +6,15 @@ python -m rag.answer "¿...?"      any other question
 
 import os
 import sys
+import uuid
 
 import psycopg
 
 from rag.evaluate import QUESTIONS
-from rag.model import ask
 from rag.search import search
+from rag.usage import call
+
+PREPARER = "claude-haiku-5-5"
 
 COMPANIES = {"NVDA": "NVIDIA", "MU": "Micron", "QCOM": "Qualcomm"}
 NO_ADVICE = "No recomiendo comprar, vender ni mantener acciones. Puedo darte hechos de sus informes, con la fuente."
@@ -83,7 +86,8 @@ def checked(citations, passages):
 
 def respond(con, question):
     """Return {status, answer, sources, plan}. Without a proven quote there is no answer."""
-    plan = ask(PLAN_RULES, question, PLAN)
+    request = uuid.uuid4()
+    plan = call(con, request, "prepare", PLAN_RULES, question, PLAN, model=PREPARER)
 
     def result(status, answer, sources=()):
         return {"status": status, "answer": answer, "sources": list(sources), "plan": plan}
@@ -97,7 +101,8 @@ def respond(con, question):
         return result("no_evidence", NO_EVIDENCE)
     texts = "\n\n".join(f"[{i}] {p['section']}, published {p['published_on']}\n{p['text']}"
                         for i, p in enumerate(passages, 1))
-    reply = ask(ANSWER_RULES, f"Passages:\n\n{texts}\n\nQuestion: {question}", ANSWER)
+    text = f"Passages:\n\n{texts}\n\nQuestion: {question}"
+    reply = call(con, request, "answer", ANSWER_RULES, text, ANSWER)
     if not reply["found"]:
         return result("no_evidence", NO_EVIDENCE)
     sources = checked(reply["citations"], passages)
@@ -112,7 +117,7 @@ def main():
     question = sys.argv[1]
     if question.isdigit():
         question = next(q["question"] for q in QUESTIONS if q["id"] == int(question))
-    with psycopg.connect(os.environ["DATABASE_URL"]) as con:
+    with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as con:
         try:
             found = respond(con, question)
         except RuntimeError as error:

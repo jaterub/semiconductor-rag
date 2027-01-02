@@ -14,7 +14,7 @@ def respond(monkeypatch):
     """Runs the real flow with prepared model replies. An unexpected call fails the test."""
     def run(*replies, passages=(PASSAGE,)):
         pending = list(replies)
-        monkeypatch.setattr(answer, "ask", lambda *_: pending.pop(0))
+        monkeypatch.setattr(answer, "call", lambda *_, **__: pending.pop(0))
         monkeypatch.setattr(answer, "search", lambda *_: list(passages))
         return answer.respond(None, "¿...?")
 
