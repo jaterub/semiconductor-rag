@@ -1,0 +1,8 @@
+name: semiconductor-rag
+services:
+    db:
+        environment:
+            POSTGRES_DB: semiconductors
+            POSTGRES_USER: semiconductors
+        ports:
+            - "127.0.0.1:5434:5432"

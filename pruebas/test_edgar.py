@@ -11,7 +11,7 @@ import pytest
 from datos import edgar
 
 RESPUESTA_REAL = Path(__file__).parent / "respuestas" / "mp_materials_2026.json"
-EMPRESA = {"cik": "1", "ticker": "PRUEBA", "nombre": "EMPRESA FICTICIA"}
+EMPRESA = {"cik": "1", "ticker": "PRUEBA", "nombre": "EMPRESA DE EJEMPLO"}
 
 
 def hecho(val, start, end, filed, accn, form="10-Q"):
@@ -21,7 +21,7 @@ def hecho(val, start, end, filed, accn, form="10-Q"):
 
 def respuesta(**etiquetas):
     return {
-        "entityName": "Empresa Ficticia Inc",
+        "entityName": "Empresa de Ejemplo Inc",
         "facts": {"us-gaap": {k: {"units": {"USD": v}} for k, v in etiquetas.items()}},
     }
 
@@ -35,7 +35,7 @@ CAJA = [
 
 
 def sacar(a_fecha=None, **etiquetas):
-    hechos, _ = edgar.extraer(respuesta(**etiquetas), 1, "EMPRESA FICTICIA")
+    hechos, _ = edgar.extraer(respuesta(**etiquetas), 1, "EMPRESA DE EJEMPLO")
     return edgar.trimestres(hechos, a_fecha)
 
 
@@ -80,7 +80,7 @@ def test_rechaza_datos_imposibles():
         respuesta(
             Revenues=[hecho(5, "2025-01-01", "2025-03-31", "2025-03-01", "a-1")],
             InventoryNet=[hecho(-5, None, "2025-03-31", "2025-05-01", "a-2")],
-        ), 1, "EMPRESA FICTICIA")
+        ), 1, "EMPRESA DE EJEMPLO")
     assert [m for m, _ in rechazos] == ["publicado antes de cerrar el periodo", "valor negativo no esperado"]
 
 
@@ -160,3 +160,15 @@ def test_corte_a_mitad_no_deja_restos(con):
     with pytest.raises(psycopg.errors.ForeignKeyViolation):
         edgar.cargar(con, EMPRESA, json.dumps(datos).encode(), 1, carga_id=999)
     assert con.execute("SELECT count(*) FROM hechos").fetchone() == (0,)
+
+
+def test_value_changed_inside_the_same_filing_is_reported(con):
+    def load(value):
+        row = hecho(value, "2025-01-01", "2025-03-31", "2025-05-01", "a-25-1")
+        raw = json.dumps(respuesta(Revenues=[row])).encode()
+        return edgar.cargar(con, EMPRESA, raw, 1, nueva_carga(con))[1:]
+
+    assert load(100) == (1, 0)
+    assert load(100) == (0, 0)
+    assert load(100_000) == (0, 1)
+    assert con.execute("SELECT valor FROM hechos").fetchone() == (Decimal(100),)

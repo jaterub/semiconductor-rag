@@ -1,8 +1,9 @@
 {
   "origen": "jaterub/ccc-ai",
-  "version": "825f66a",
+  "version": "e1ed6f8",
   "piezas": [
     "check/ficha",
-    "check/kanban"
+    "check/kanban",
+    "infra/postgres"
   ]
 }
