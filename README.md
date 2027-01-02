@@ -2,7 +2,7 @@
 
 Chip-company accounts where every figure links back to its official SEC filing. Question answering with citations comes next.
 
-> **Status:** the data layer works. Search and answers are not built yet.
+> **Status:** the data layer and the search work. Written answers are not built yet.
 
 ## What it does
 
@@ -10,6 +10,7 @@ Chip-company accounts where every figure links back to its official SEC filing. 
 - **Keeps the source:** each figure stores its filing, period and publication date. A later correction does not erase the first figure.
 - **Gives six measures per quarter:** revenue, cost of sales, inventory, receivables, operating cash flow and capital spending. Quarters worked out by subtraction are marked.
 - **Splits annual reports into citable passages** for NVIDIA, Micron and Qualcomm, each with its section and link.
+- **Finds the passages for a question** inside one company, best first.
 
 See [how the data is extracted and checked](datos/README.md) (in Spanish), or open the [sample of 12 quarters](datos/muestra/trimestres.csv).
 
@@ -18,7 +19,7 @@ See [how the data is extracted and checked](datos/README.md) (in Spanish), or op
 ```mermaid
 flowchart LR
     A[SEC filings] --> B[Extract] --> C[Validate] --> D[(PostgreSQL)]
-    D -.-> E[Retrieve] -.-> F[Answer with citations,<br/>or say there is no evidence]
+    D --> E[Retrieve] -.-> F[Answer with citations,<br/>or say there is no evidence]
 ```
 
 Solid lines work today. Dotted lines are planned.
@@ -34,6 +35,27 @@ Solid lines work today. Dotted lines are planned.
 
 A table can be extracted wrong without anyone noticing. So each load looks for the figures of the SEC's data service in
 the extracted text, and asks for a review if one is missing.
+
+## How the search is measured
+
+[Ten questions](rag/questions.json) with a known answer: six need text, two need figures and two must be refused.
+For the six text questions, the search is right when the passage that proves the answer is among the first ten.
+
+| Question language | In the first 10 | In the first 5 |
+|---|---|---|
+| English | 6 of 6 | 5 of 6 |
+| Spanish | 1 of 6 | 0 of 6 |
+
+The search matches words, not meaning, and the reports are in English. So a question in Spanish must be translated first.
+The English versions were translated by hand, and the passage size was chosen with these same six questions. New
+questions are needed before trusting the result.
+
+With the reports loaded and `DATABASE_URL` set, repeat the measure, or see the proof for one question:
+
+~~~bash
+uv run python -m rag.evaluate
+uv run python -m rag.evaluate 2
+~~~
 
 ## When something goes wrong
 
