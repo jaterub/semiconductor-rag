@@ -26,6 +26,10 @@ FORMULARIOS = {"10-Q", "10-K", "10-Q/A", "10-K/A", "10-KT", "10-QT"}
 FUENTE = "SEC EDGAR companyfacts"
 LICENCIA = "Acceso publico y gratuito, max 10 peticiones/s: https://www.sec.gov/os/accessing-edgar-data"
 
+# Real history: sales, cost and inventory never moved more than 2x between quarters, the rest 45x.
+MAX_JUMP = {"ventas": 5, "coste_ventas": 5, "inventario": 5}
+# Real history: the longest normal wait between two filings was 120 days.
+STALE_DAYS = 130
 
 class DescargaFallida(Exception):
     pass
@@ -150,6 +154,23 @@ def huecos(filas, ultimos=12):
     return [(k, d) for k in KPIS for d in fechas if (k, d) not in hay]
 
 
+def review(rows, published, rejected, today):
+    """Reasons for a person to look at a load. An empty list means it is OK."""
+    reasons, previous = [], {}
+    if rejected:
+        reasons.append(f"{rejected} rejected, see table rechazos")
+    if (today - published).days > STALE_DAYS:
+        reasons.append(f"nothing published for {(today - published).days} days")
+    for row in rows:
+        kpi, value = row["kpi"], row["valor"]
+        low, high = sorted((abs(previous.get(kpi, value)), abs(value)))
+        if high > MAX_JUMP.get(kpi, 100) * low:
+            times = f"x{high / low:.0f}" if low else "from or to zero"
+            reasons.append(f"{kpi} jumped {times} at {row['hasta']}")
+        previous[kpi] = value
+    return reasons
+
+
 def _es_trimestre(desde, hasta):
     return 80 <= (hasta - desde).days + 1 <= 100
 
@@ -207,6 +228,17 @@ def cargar(con, empresa, bruto, intentos, carga_id):
                 h | {"entidad": empresa["ticker"], "carga_id": carga_id},
             )
             nuevas += cur.rowcount
+            if not cur.rowcount:
+                # The filing is already stored: the SEC must still give the same value.
+                stored = cur.execute(
+                    """SELECT valor FROM hechos WHERE entidad = %s AND etiqueta = %s AND desde = %s
+                       AND hasta = %s AND moneda = %s AND documento = %s""",
+                    (empresa["ticker"], h["etiqueta"], h["desde"], h["hasta"], h["moneda"], h["documento"]),
+                ).fetchone()[0]
+                if stored != h["valor"]:
+                    change = {"tag": h["etiqueta"], "end": str(h["hasta"]), "filing": h["documento"],
+                              "stored": str(stored), "received": str(h["valor"])}
+                    rechazos.append(("value changed inside the same filing", change))
         for motivo, dato in rechazos:
             cur.execute("INSERT INTO rechazos VALUES (%s, %s, %s)", (carga_id, motivo, Jsonb(dato)))
         cur.execute(
@@ -245,7 +277,15 @@ def main():
                 filas = trimestres(hechos)
                 salida += [{"entidad": e["ticker"]} | x | comunes for x in filas]
                 faltan = huecos(filas)
-                print(f"[OK] {e['ticker']}: {nuevas} hechos nuevos, {rechazadas} rechazados, {len(faltan)} huecos")
+                latest = max(h["fecha_publicacion"] for h in hechos)
+                reasons = review(filas, latest, rechazadas, date.today())
+                if reasons:
+                    fallos += 1
+                    con.execute("UPDATE cargas SET error = %s WHERE id = %s", ("; ".join(reasons), carga_id))
+                status = "REVIEW" if reasons else "OK"
+                print(f"[{status}] {e['ticker']}: {nuevas} hechos nuevos, {rechazadas} rechazados, {len(faltan)} huecos")
+                for reason in reasons:
+                    print(f"     {reason}")
                 for kpi, dia in faltan:
                     print(f"     falta {kpi} a {dia}")
             except Exception as ex:  # noqa: BLE001 - una empresa que falla no detiene a las demas
