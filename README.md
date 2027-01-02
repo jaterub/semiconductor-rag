@@ -23,6 +23,18 @@ flowchart LR
 
 Solid lines work today. Dotted lines are planned.
 
+## What the report reader handles
+
+| Content | What it does today |
+|---|---|
+| Text | Keeps the section of every passage |
+| Tables | One row per line. A table cut in two repeats its years and unit in the second part |
+| Images and charts | Not read. The load says how many there are |
+| PDF or scanned files | Stops with the reason and loads nothing |
+
+A table can be extracted wrong without anyone noticing. So each load looks for the figures of the SEC's data service in
+the extracted text, and asks for a review if one is missing.
+
 ## When something goes wrong
 
 Six failures, chosen for the damage they do. Each one has a control and a test that causes it on purpose.
